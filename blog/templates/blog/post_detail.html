@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}{{ post.title }} - Django Blog{% endblock %}
+
+{% block content %}
+<article class="post">
+    <h1 class="post-title">{{ post.title }}</h1>
+    <div class="post-meta">
+        By {{ post.author.username }} on {{ post.created_at|date:"F j, Y" }}
+        {% if post.category %}
+        | Category: <a href="{% url 'blog:category_post_list' post.category.slug %}" class="badge">{{ post.category.name
+            }}</a>
+        {% endif %}
+    </div>
+    <div class="post-content" style="white-space: pre-wrap;">{{ post.content }}</div>
+</article>
+
+<div style="margin-top: 40px;">
+    <a href="{% url 'blog:post_list' %}">&larr; Back to all posts</a>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}
+{% if category %}Posts in {{ category.name }} - Django Blog{% else %}Home - Django Blog{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if category %}
+<h2>Category: {{ category.name }}</h2>
+<hr>
+{% endif %}
+
+{% for post in posts %}
+<article class="post">
+    <h2 class="post-title">
+        <a href="{% url 'blog:post_detail' post.slug %}">{{ post.title }}</a>
+    </h2>
+    <div class="post-meta">
+        By {{ post.author.username }} on {{ post.created_at|date:"F j, Y" }}
+        {% if post.category %}
+        | Category: <a href="{% url 'blog:category_post_list' post.category.slug %}" class="badge">{{ post.category.name
+            }}</a>
+        {% endif %}
+    </div>
+    <div class="post-content">
+        {{ post.content|truncatewords:40 }}
+    </div>
+    <a href="{% url 'blog:post_detail' post.slug %}" class="read-more">Read more &rarr;</a>
+</article>
+{% empty %}
+<p>No posts available at the moment.</p>
+{% endfor %}
+
+{% if is_paginated %}
+<div class="pagination">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}">&larr; Newer Posts</a>
+    {% else %}
+    <span></span>
+    {% endif %}
+
+    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}">Older Posts &rarr;</a>
+    {% else %}
+    <span></span>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
